@@ -1,0 +1,1 @@
+from app.presentation.main_mp import app
