@@ -26,6 +26,15 @@ from app.infrastructure.persistence.token_blacklist_repository_impl import (
 from app.infrastructure.persistence.user_repository_impl import SqlAlchemyUserRepository
 from app.infrastructure.security.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.security.jose_token_service import JoseTokenService
+from app.application.use_cases.auth.confirm_password_reset import ConfirmPasswordResetUseCase
+from app.application.use_cases.auth.request_password_reset import RequestPasswordResetUseCase
+from app.domain.repositories.password_reset_repository import PasswordResetRepository
+from app.domain.services.email_sender import EmailSender
+from app.infrastructure.config import settings
+from app.infrastructure.email.console_smtp_email_sender import ConsoleSmtpEmailSender
+from app.infrastructure.persistence.password_reset_repository_impl import (
+    SqlAlchemyPasswordResetRepository,
+)
 
 _bearer_scheme = HTTPBearer()
 
@@ -126,3 +135,30 @@ def staff_write_or_read(request: Request, usuario: User = Depends(get_current_us
     if not usuario.is_staff:
         raise PermissionDeniedError()
     return usuario
+
+_email_sender = ConsoleSmtpEmailSender()
+
+
+def get_email_sender() -> EmailSender:
+    return _email_sender
+
+
+def get_password_reset_repository(db: Session = Depends(get_db)) -> PasswordResetRepository:
+    return SqlAlchemyPasswordResetRepository(db)
+
+
+def get_request_password_reset_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    reset_tokens: PasswordResetRepository = Depends(get_password_reset_repository),
+) -> RequestPasswordResetUseCase:
+    return RequestPasswordResetUseCase(
+        users, reset_tokens, frontend_url=settings.FRONTEND_URL, debug=settings.debug
+    )
+
+
+def get_confirm_password_reset_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    reset_tokens: PasswordResetRepository = Depends(get_password_reset_repository),
+    hasher: PasswordHasher = Depends(get_password_hasher),
+) -> ConfirmPasswordResetUseCase:
+    return ConfirmPasswordResetUseCase(users, reset_tokens, hasher)
