@@ -2,9 +2,29 @@
 from fastapi import APIRouter, Depends, status
 
 from app.application.use_cases.auth.login import LoginUseCase
+from app.application.use_cases.auth.logout import LogoutUseCase
+from app.application.use_cases.auth.refresh_token import RefreshTokenUseCase
 from app.application.use_cases.auth.register_user import RegisterUserUseCase
-from app.presentation.api.dependencies import get_login_use_case, get_register_use_case
-from app.presentation.api.schemas.auth import LoginIn, RegisterIn, TokenResponse
+from app.application.use_cases.auth.verify_token import VerifyTokenUseCase
+from app.domain.entities.user import User
+from app.presentation.api.dependencies import (
+    get_current_user,
+    get_login_use_case,
+    get_logout_use_case,
+    get_refresh_token_use_case,
+    get_register_use_case,
+    get_verify_token_use_case,
+)
+from app.presentation.api.schemas.auth import (
+    LoginIn,
+    LogoutIn,
+    RegisterIn,
+    TokenRefreshIn,
+    TokenRefreshOut,
+    TokenResponse,
+    TokenVerifyIn,
+)
+from app.presentation.api.schemas.user import UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -36,3 +56,36 @@ def login(
 ) -> TokenResponse:
     resultado = use_case.execute(payload.username, payload.password)
     return _to_token_response(resultado)
+
+
+@router.get("/me/", response_model=UserOut)
+def me(usuario: User = Depends(get_current_user)) -> User:
+    return usuario
+
+
+@router.post("/token/refresh/", response_model=TokenRefreshOut)
+def refresh_token(
+    payload: TokenRefreshIn,
+    use_case: RefreshTokenUseCase = Depends(get_refresh_token_use_case),
+) -> TokenRefreshOut:
+    resultado = use_case.execute(payload.refresh)
+    return TokenRefreshOut(access=resultado.access, refresh=resultado.refresh)
+
+
+@router.post("/token/verify/", status_code=status.HTTP_200_OK)
+def verify_token(
+    payload: TokenVerifyIn,
+    use_case: VerifyTokenUseCase = Depends(get_verify_token_use_case),
+) -> dict:
+    use_case.execute(payload.token)
+    return {}
+
+
+@router.post("/logout/", response_model=None)
+def logout(
+    payload: LogoutIn,
+    usuario: User = Depends(get_current_user),
+    use_case: LogoutUseCase = Depends(get_logout_use_case),
+) -> dict:
+    mensaje = use_case.execute(payload.refresh)
+    return {"message": mensaje}
