@@ -4,7 +4,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 
-class UserOut(BaseModel):
+class AspiranteOut(BaseModel):
     id: int
     username: str
     email: str

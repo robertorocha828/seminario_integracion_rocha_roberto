@@ -3,8 +3,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.infrastructure.config import settings
-from app.presentation.api.routers import debug, health
+from app.infrastructure.config_mp import settings
+from app.presentation.api.routers import debug_mp, health_mp
 
 app = FastAPI(
     title="ShopAPI (FastAPI edition)",
@@ -17,7 +17,7 @@ app = FastAPI(
         "dependencia apuntando siempre hacia adentro."
     ),
     version="1.0.0",
-    contact={"name": "Equipo ShopAPI", "email": "soporte@shopapi.dev"},
+    contact={"name": "Admisiones", "email": "soporte@admisiones.dev"},
 )
 
 app.add_middleware(
@@ -28,8 +28,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(health.router, prefix="/api")
-app.include_router(debug.router, prefix="/api")
+app.include_router(health_mp.router, prefix="/api")
+app.include_router(debug_mp.router, prefix="/api")
 
 settings.MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount(settings.MEDIA_URL, StaticFiles(directory=settings.MEDIA_ROOT), name="media")

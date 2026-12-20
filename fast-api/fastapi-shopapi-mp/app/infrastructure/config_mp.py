@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_use_tls: bool = True
-    email_from: str = "no-reply@shopapi.dev"
+    email_from: str = "no-reply@admisiones.dev"
 
     cors_allowed_origins: list[str] = ["http://localhost:3000"]
 
