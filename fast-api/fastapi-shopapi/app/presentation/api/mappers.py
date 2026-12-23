@@ -10,6 +10,8 @@ from app.domain.entities.user import User
 from app.infrastructure.config import settings
 from app.presentation.api.schemas.categories import CategoryOut
 from app.presentation.api.schemas.products import ProductSummaryOut
+from app.application.use_cases.products.dtos import ProductView
+from app.presentation.api.schemas.products import ProductOut, ProductSummaryOut 
 
 
 def build_media_url(relative_path: str | None) -> str | None:
@@ -44,3 +46,29 @@ def product_to_summary_out(product: Product) -> ProductSummaryOut:
 
 def user_avatar_url(user: User) -> str | None:
     return build_media_url(user.avatar)
+
+def product_view_to_out(view: ProductView) -> ProductOut:
+    p = view.product
+    c = p.category
+    return ProductOut(
+        id=p.id,
+        name=p.name,
+        description=p.description,
+        price=p.price,
+        price_with_tax=p.price_with_tax,
+        stock=p.stock,
+        in_stock=p.in_stock,
+        is_active=p.is_active,
+        category=CategoryOut(
+            id=c.id,
+            name=c.name,
+            slug=c.slug,
+            description=c.description,
+            is_active=c.is_active,
+            total_products=view.category_total_products,
+            created_at=c.created_at,
+        ),
+        image_url=build_media_url(p.image),
+        created_at=p.created_at,
+        updated_at=p.updated_at,
+    )
