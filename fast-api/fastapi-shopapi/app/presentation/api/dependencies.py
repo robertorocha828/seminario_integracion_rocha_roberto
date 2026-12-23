@@ -25,6 +25,11 @@ from app.application.use_cases.categories.list_category_products import (
 )
 from app.application.use_cases.categories.replace_category import ReplaceCategoryUseCase
 from app.application.use_cases.categories.update_category import UpdateCategoryUseCase
+from app.application.use_cases.orders.add_item import AddItemUseCase
+from app.application.use_cases.orders.confirm_order import ConfirmOrderUseCase
+from app.application.use_cases.orders.create_order import CreateOrderUseCase
+from app.application.use_cases.orders.delete_order import DeleteOrderUseCase
+from app.application.use_cases.orders.get_order import GetOrderUseCase
 from app.application.use_cases.products.create_product import CreateProductUseCase
 from app.application.use_cases.products.delete_product import DeleteProductUseCase
 from app.application.use_cases.products.get_product import GetProductUseCase
@@ -39,6 +44,7 @@ from app.application.use_cases.products.update_product import UpdateProductUseCa
 from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
 from app.domain.repositories.category_repository import CategoryRepository
+from app.domain.repositories.order_repository import OrderRepository
 from app.domain.repositories.password_reset_repository import PasswordResetRepository
 from app.domain.repositories.product_repository import ProductRepository
 from app.domain.repositories.token_blacklist_repository import TokenBlacklistRepository
@@ -51,6 +57,7 @@ from app.infrastructure.config import settings
 from app.infrastructure.db.database import get_db
 from app.infrastructure.email.console_smtp_email_sender import ConsoleSmtpEmailSender
 from app.infrastructure.persistence.category_repository_impl import SqlAlchemyCategoryRepository
+from app.infrastructure.persistence.order_repository_impl import SqlAlchemyOrderRepository
 from app.infrastructure.persistence.password_reset_repository_impl import (
     SqlAlchemyPasswordResetRepository,
 )
@@ -112,6 +119,10 @@ def get_category_repository(db: Session = Depends(get_db)) -> CategoryRepository
 
 def get_product_repository(db: Session = Depends(get_db)) -> ProductRepository:
     return SqlAlchemyProductRepository(db)
+
+
+def get_order_repository(db: Session = Depends(get_db)) -> OrderRepository:
+    return SqlAlchemyOrderRepository(db)
 
 
 # ── Casos de uso ────────────────────────────────────────────────────────
@@ -288,6 +299,37 @@ def get_delete_product_use_case(
     products: ProductRepository = Depends(get_product_repository),
 ) -> DeleteProductUseCase:
     return DeleteProductUseCase(products)
+
+
+def get_create_order_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> CreateOrderUseCase:
+    return CreateOrderUseCase(orders)
+
+
+def get_get_order_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> GetOrderUseCase:
+    return GetOrderUseCase(orders)
+
+
+def get_delete_order_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> DeleteOrderUseCase:
+    return DeleteOrderUseCase(orders)
+
+
+def get_add_item_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+    products: ProductRepository = Depends(get_product_repository),
+) -> AddItemUseCase:
+    return AddItemUseCase(orders, products)
+
+
+def get_confirm_order_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> ConfirmOrderUseCase:
+    return ConfirmOrderUseCase(orders)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────
