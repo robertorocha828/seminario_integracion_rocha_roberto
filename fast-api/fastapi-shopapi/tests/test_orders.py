@@ -108,3 +108,47 @@ def test_un_cliente_no_puede_ver_pedido_de_otro(staff_client, client):
 
     response = client.get(f"/api/orders/{orden['id']}/")
     assert response.status_code == 404
+
+def test_staff_ve_todas_las_ordenes_cliente_solo_las_suyas(staff_client, client):
+    producto = _crear_producto(staff_client)
+    cliente = _cliente(client)
+    cliente.post("/api/orders/")
+    cliente.post("/api/orders/")
+
+    respuesta_staff = staff_client.get("/api/orders/")
+    assert respuesta_staff.json()["count"] >= 2
+
+    respuesta_cliente = cliente.get("/api/orders/")
+    assert respuesta_cliente.json()["count"] == 2
+
+
+def test_update_status_solo_staff(staff_client, client):
+    producto = _crear_producto(staff_client)
+    cliente = _cliente(client)
+    orden = cliente.post("/api/orders/").json()
+
+    rechazado = cliente.post(f"/api/orders/{orden['id']}/update-status/", json={"status": "shipped"})
+    assert rechazado.status_code == 403
+
+    aceptado = staff_client.post(f"/api/orders/{orden['id']}/update-status/", json={"status": "shipped"})
+    assert aceptado.status_code == 200
+    assert aceptado.json()["status"] == "shipped"
+
+
+def test_update_status_invalido(staff_client, client):
+    producto = _crear_producto(staff_client)
+    cliente = _cliente(client)
+    orden = cliente.post("/api/orders/").json()
+    response = staff_client.post(f"/api/orders/{orden['id']}/update-status/", json={"status": "no-existe"})
+    assert response.status_code == 400
+    assert "error" in response.json()
+
+
+def test_order_stats_solo_staff(staff_client, client):
+    cliente = _cliente(client)
+    rechazado = cliente.get("/api/orders/stats/")
+    assert rechazado.status_code == 403
+
+    aceptado = staff_client.get("/api/orders/stats/")
+    assert aceptado.status_code == 200
+    assert "by_status" in aceptado.json()
