@@ -70,6 +70,10 @@ from app.infrastructure.security.bcrypt_password_hasher import BcryptPasswordHas
 from app.infrastructure.security.jose_token_service import JoseTokenService
 from app.infrastructure.storage.local_image_storage import LocalImageStorage
 
+from app.application.use_cases.orders.get_order_stats import GetOrderStatsUseCase
+from app.application.use_cases.orders.list_orders import ListOrdersUseCase
+from app.application.use_cases.orders.update_order_status import UpdateOrderStatusUseCase
+
 _bearer_scheme = HTTPBearer()
 
 __all__ = ["get_db"]
@@ -330,6 +334,23 @@ def get_confirm_order_use_case(
     orders: OrderRepository = Depends(get_order_repository),
 ) -> ConfirmOrderUseCase:
     return ConfirmOrderUseCase(orders)
+
+def get_list_orders_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> ListOrdersUseCase:
+    return ListOrdersUseCase(orders)
+
+
+def get_order_stats_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> GetOrderStatsUseCase:
+    return GetOrderStatsUseCase(orders)
+
+
+def get_update_order_status_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> UpdateOrderStatusUseCase:
+    return UpdateOrderStatusUseCase(orders)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────
