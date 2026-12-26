@@ -29,7 +29,7 @@ from app.presentation.api.schemas.auth import (
     TokenVerifyIn,
 )
 from app.presentation.api.schemas.password_reset import PasswordResetConfirmIn, PasswordResetRequestIn
-from app.presentation.api.schemas.user import UserOut
+from app.presentation.api.schemas.users import UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
