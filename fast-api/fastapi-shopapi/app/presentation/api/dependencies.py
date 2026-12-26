@@ -78,6 +78,15 @@ from app.application.use_cases.users.change_password import ChangePasswordUseCas
 from app.application.use_cases.users.get_profile import GetProfileUseCase
 from app.application.use_cases.users.update_profile import UpdateProfileUseCase
 
+from app.application.use_cases.users.create_user import CreateUserUseCase
+from app.application.use_cases.users.delete_user import DeleteUserUseCase
+from app.application.use_cases.users.get_user import GetUserUseCase
+from app.application.use_cases.users.get_user_stats import GetUserStatsUseCase
+from app.application.use_cases.users.list_users import ListUsersUseCase
+from app.application.use_cases.users.replace_user import ReplaceUserUseCase
+from app.application.use_cases.users.toggle_user_active import ToggleUserActiveUseCase
+from app.application.use_cases.users.update_user import UpdateUserUseCase
+
 _bearer_scheme = HTTPBearer()
 
 __all__ = ["get_db"]
@@ -375,6 +384,59 @@ def get_change_password_use_case(
     hasher: PasswordHasher = Depends(get_password_hasher),
 ) -> ChangePasswordUseCase:
     return ChangePasswordUseCase(users, hasher)
+
+def get_user_stats_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> GetUserStatsUseCase:
+    return GetUserStatsUseCase(users)
+
+
+def get_list_users_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    orders: OrderRepository = Depends(get_order_repository),
+) -> ListUsersUseCase:
+    return ListUsersUseCase(users, orders)
+
+
+def get_create_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    orders: OrderRepository = Depends(get_order_repository),
+    hasher: PasswordHasher = Depends(get_password_hasher),
+) -> CreateUserUseCase:
+    return CreateUserUseCase(users, orders, hasher)
+
+
+def get_get_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    orders: OrderRepository = Depends(get_order_repository),
+) -> GetUserUseCase:
+    return GetUserUseCase(users, orders)
+
+
+def get_update_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    orders: OrderRepository = Depends(get_order_repository),
+) -> UpdateUserUseCase:
+    return UpdateUserUseCase(users, orders)
+
+
+def get_replace_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    orders: OrderRepository = Depends(get_order_repository),
+) -> ReplaceUserUseCase:
+    return ReplaceUserUseCase(users, orders)
+
+
+def get_delete_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> DeleteUserUseCase:
+    return DeleteUserUseCase(users)
+
+
+def get_toggle_user_active_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> ToggleUserActiveUseCase:
+    return ToggleUserActiveUseCase(users)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────
