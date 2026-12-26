@@ -87,6 +87,13 @@ from app.application.use_cases.users.replace_user import ReplaceUserUseCase
 from app.application.use_cases.users.toggle_user_active import ToggleUserActiveUseCase
 from app.application.use_cases.users.update_user import UpdateUserUseCase
 
+from app.application.use_cases.emails.build_notification_recipients import (
+    BuildNotificationRecipientsUseCase,
+)
+from app.application.use_cases.emails.dispatch_notification_emails import (
+    DispatchNotificationEmailsUseCase,
+)
+
 _bearer_scheme = HTTPBearer()
 
 __all__ = ["get_db"]
@@ -437,6 +444,17 @@ def get_toggle_user_active_use_case(
     users: UserRepository = Depends(get_user_repository),
 ) -> ToggleUserActiveUseCase:
     return ToggleUserActiveUseCase(users)
+
+def get_build_notification_recipients_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> BuildNotificationRecipientsUseCase:
+    return BuildNotificationRecipientsUseCase(users)
+
+
+def get_dispatch_notification_emails_use_case(
+    email_sender: EmailSender = Depends(get_email_sender),
+) -> DispatchNotificationEmailsUseCase:
+    return DispatchNotificationEmailsUseCase(email_sender)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────
