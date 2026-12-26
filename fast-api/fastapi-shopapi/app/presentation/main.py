@@ -9,7 +9,7 @@ from app.domain.entities import category
 from app.infrastructure.config import settings
 from app.infrastructure.db.database import create_table
 from app.presentation.api.error_handlers import register_exception_handlers
-from app.presentation.api.routers import auth, categories, debug, health, orders, products
+from app.presentation.api.routers import auth, categories, debug, health, orders, products, users
 
 
 
@@ -49,6 +49,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(categories.router, prefix="/api")
 app.include_router(products.router, prefix="/api")
 app.include_router(orders.router, prefix="/api")
+app.include_router(users.router, prefix="/api")
 
 settings.MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount(settings.MEDIA_URL, StaticFiles(directory=settings.MEDIA_ROOT), name="media")

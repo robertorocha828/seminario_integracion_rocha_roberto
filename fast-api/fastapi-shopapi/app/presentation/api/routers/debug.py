@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter
 
-from app.presentation.api.schemas.user import UserOut
+from app.presentation.api.schemas.users import UserOut
 
 router = APIRouter(tags=["debug"])
 

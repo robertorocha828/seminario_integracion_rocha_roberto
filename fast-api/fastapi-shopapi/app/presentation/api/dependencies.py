@@ -74,6 +74,10 @@ from app.application.use_cases.orders.get_order_stats import GetOrderStatsUseCas
 from app.application.use_cases.orders.list_orders import ListOrdersUseCase
 from app.application.use_cases.orders.update_order_status import UpdateOrderStatusUseCase
 
+from app.application.use_cases.users.change_password import ChangePasswordUseCase
+from app.application.use_cases.users.get_profile import GetProfileUseCase
+from app.application.use_cases.users.update_profile import UpdateProfileUseCase
+
 _bearer_scheme = HTTPBearer()
 
 __all__ = ["get_db"]
@@ -351,6 +355,26 @@ def get_update_order_status_use_case(
     orders: OrderRepository = Depends(get_order_repository),
 ) -> UpdateOrderStatusUseCase:
     return UpdateOrderStatusUseCase(orders)
+
+def get_profile_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> GetProfileUseCase:
+    return GetProfileUseCase(orders)
+
+
+def get_update_profile_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    orders: OrderRepository = Depends(get_order_repository),
+    images: ImageStorage = Depends(get_image_storage),
+) -> UpdateProfileUseCase:
+    return UpdateProfileUseCase(users, orders, images)
+
+
+def get_change_password_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    hasher: PasswordHasher = Depends(get_password_hasher),
+) -> ChangePasswordUseCase:
+    return ChangePasswordUseCase(users, hasher)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────

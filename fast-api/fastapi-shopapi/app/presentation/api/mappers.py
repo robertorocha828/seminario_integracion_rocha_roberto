@@ -14,6 +14,8 @@ from app.application.use_cases.products.dtos import ProductView
 from app.presentation.api.schemas.products import ProductOut, ProductSummaryOut 
 from app.domain.entities.order import Order
 from app.presentation.api.schemas.orders import OrderItemOut, OrderOut
+from app.application.use_cases.users.dtos import UserView
+from app.presentation.api.schemas.users import UserAdminOut, UserProfileOut
 
 
 
@@ -96,3 +98,26 @@ def order_to_out(order: Order) -> OrderOut:
         created_at=order.created_at,
         updated_at=order.updated_at,
     )
+
+def _user_view_fields(view: UserView) -> dict:
+    u = view.user
+    return {
+        "id": u.id,
+        "username": u.username,
+        "email": u.email,
+        "first_name": u.first_name,
+        "last_name": u.last_name,
+        "is_staff": u.is_staff,
+        "is_active": u.is_active,
+        "date_joined": u.date_joined,
+        "num_orders": view.num_orders,
+        "avatar_url": build_media_url(u.avatar),
+    }
+
+
+def user_view_to_profile_out(view: UserView) -> UserProfileOut:
+    return UserProfileOut(**_user_view_fields(view))
+
+
+def user_view_to_admin_out(view: UserView) -> UserAdminOut:
+    return UserAdminOut(**_user_view_fields(view))
